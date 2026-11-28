@@ -3,7 +3,8 @@ API de traducao do EasyLibras.
 
     uvicorn backend_api.app:app --reload --host 0.0.0.0 --port 8000
 
-Docs interativas: http://localhost:8000/docs
+Front-end:          http://localhost:8000
+Docs interativas:   http://localhost:8000/docs
 
 Dois caminhos possiveis:
 
@@ -37,10 +38,17 @@ from pydantic import ValidationError
 
 from backend_api.schemas import FrameIn, LandmarksIn, PredicaoOut, SequenciaIn
 from backend_api.services.predictor import Predictor
-from core_ai.config import CLASSIFIER_PATH, HAND_MODEL_PATH, MAO_DOMINANTE, SINAIS_MODEL_PATH
+from core_ai.config import (CLASSIFIER_PATH, HAND_MODEL_PATH, MAO_DOMINANTE, POSE_MODEL_PATH,
+                            POSE_MODEL_URL, SINAIS_MODEL_PATH)
 
-VERSAO_API = "0.2.0"
-WEB_DIR = Path(__file__).resolve().parent.parent / "web_demo"
+VERSAO_API = "1.0.0"
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+# Modelos do MediaPipe que o navegador baixa desta mesma origem
+MODELOS_NAVEGADOR = {
+    "hand_landmarker.task": HAND_MODEL_PATH,
+    "pose_landmarker_lite.task": POSE_MODEL_PATH,
+}
 
 predictor: Optional[Predictor] = None
 erro_modelo: Optional[str] = None
@@ -92,15 +100,16 @@ async def lifespan(_: FastAPI):
     carregar_modelo()
     carregar_sinais()
 
-    # a demo web busca o hand_landmarker.task nesta mesma origem
-    try:
-        from core_ai.hand_tracker import garantir_modelo
-        garantir_modelo()
-    except Exception as exc:
-        print(f"[api] AVISO: hand_landmarker.task indisponivel ({exc}). A demo web nao vai abrir.")
+    # o front-end busca os modelos do MediaPipe nesta mesma origem
+    from core_ai.hand_tracker import garantir_modelo
+    for destino, url in [(HAND_MODEL_PATH, None), (POSE_MODEL_PATH, POSE_MODEL_URL)]:
+        try:
+            garantir_modelo(destino, url) if url else garantir_modelo(destino)
+        except Exception as exc:
+            print(f"[api] AVISO: {destino.name} indisponivel ({exc}).")
 
-    if WEB_DIR.exists():
-        print("[api] Demo web em http://localhost:8000/demo/")
+    if FRONTEND_DIR.exists():
+        print("[api] Front-end em http://localhost:8000")
     yield
 
     if _tracker is not None:
@@ -115,21 +124,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-if WEB_DIR.exists():
-    app.mount("/demo", StaticFiles(directory=WEB_DIR, html=True), name="demo")
+@app.get("/demo", include_in_schema=False)
+@app.get("/demo/", include_in_schema=False)
+def demo_antiga():
+    """Endereco antigo da demo: agora o front-end fica na raiz."""
+    return RedirectResponse("/")
 
 
-@app.get("/", include_in_schema=False)
-def raiz():
-    return RedirectResponse("/demo/" if WEB_DIR.exists() else "/docs")
-
-
-@app.get("/models/hand_landmarker.task", include_in_schema=False)
-def modelo_mao():
-    """Entrega o modelo do MediaPipe para o navegador, na mesma origem da API."""
-    if not HAND_MODEL_PATH.exists():
-        raise HTTPException(404, "hand_landmarker.task ainda nao foi baixado.")
-    return FileResponse(HAND_MODEL_PATH, media_type="application/octet-stream")
+@app.get("/models/{nome}", include_in_schema=False)
+def modelo_navegador(nome: str):
+    """Entrega os modelos do MediaPipe para o navegador, na mesma origem da API."""
+    caminho = MODELOS_NAVEGADOR.get(nome)
+    if caminho is None:
+        raise HTTPException(404, "Modelo desconhecido.")
+    if not caminho.exists():
+        raise HTTPException(404, f"{nome} ainda nao foi baixado. Reinicie a API com internet.")
+    return FileResponse(caminho, media_type="application/octet-stream")
 
 
 def _exigir_modelo() -> Predictor:
@@ -288,3 +298,13 @@ async def websocket_predict(ws: WebSocket):
             await ws.send_json(resultado)
     except WebSocketDisconnect:
         pass
+
+
+# O front-end e montado por ULTIMO: assim as rotas da API acima (/health,
+# /predict, /ws, /docs...) tem prioridade sobre os arquivos estaticos.
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+else:  # pragma: no cover
+    @app.get("/", include_in_schema=False)
+    def raiz():
+        return RedirectResponse("/docs")

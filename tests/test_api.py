@@ -106,3 +106,18 @@ def test_sinais_predict(cliente_sinais):
     assert r.status_code == 200, r.text
     assert r.json()["sinal"] == "SAUDADE"
     assert cliente_sinais.get("/sinais/labels").json()["sinais"] == ["OCULOS", "SAUDADE", "TCHAU"]
+
+
+def test_frontend_servido_na_raiz(cliente):
+    r = cliente.get("/")
+    assert r.status_code == 200 and "EasyLibras" in r.text
+    assert cliente.get("/assets/js/app.js").status_code == 200
+    # endereco antigo da demo continua funcionando
+    r = cliente.get("/demo/", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/"
+
+
+def test_rotas_da_api_tem_prioridade_sobre_o_frontend(cliente):
+    assert cliente.get("/health").headers["content-type"].startswith("application/json")
+    assert cliente.get("/models/arquivo_qualquer.task").status_code == 404
+

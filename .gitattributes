@@ -1,0 +1,11 @@
+# Quebras de linha normalizadas no repositorio (LF), convertidas no checkout
+* text=auto
+*.ps1 text eol=crlf
+
+# Arquivos binarios: nunca converter nem tentar mostrar diff
+*.task    binary
+*.npz     binary
+*.pickle  binary
+*.joblib  binary
+*.png     binary
+*.jpg     binary

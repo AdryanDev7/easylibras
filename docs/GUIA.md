@@ -79,35 +79,21 @@ No Windows, se der erro de DLL ao importar o MediaPipe, instale o
 
 ---
 
-## 2. Colocar os arquivos no lugar
+## 2. Estrutura do projeto
 
-Copie as pastas `core_ai/` e `backend_api/`, o `requirements.txt` e o
-`.gitignore` para a raiz do repositório. A estrutura fica assim:
+A estrutura completa, com o papel de cada pasta, está no `README.md` da raiz.
+Resumo do que importa para quem vai mexer:
 
-```
-easylibras/
-├── core_ai/                  # IA: coleta, treino, tempo real
-│   ├── config.py             # caminhos, letras, limiares  <- ajuste aqui
-│   ├── hand_tracker.py       # wrapper do MediaPipe (API nova)
-│   ├── features.py           # normalização — o coração do projeto
-│   ├── check_setup.py
-│   ├── collect_data.py
-│   ├── preprocess.py
-│   ├── train.py
-│   └── realtime.py
-├── backend_api/
-│   ├── app.py                # FastAPI
-│   └── services/predictor.py
-├── web_demo/
-│   └── index.html            # demo que roda no celular
-├── dataset/                  # gerado (não versionar o CSV grande)
-├── models/                   # gerado
-└── requirements.txt
-```
+- `core_ai/`: toda a IA (coleta, treino, tempo real). Ajustes em `core_ai/config.py`.
+- `backend_api/`: a API FastAPI, que também serve o front-end.
+- `frontend/`: a página web (HTML, CSS e JS puros). Guia próprio em `frontend/README.md`.
+- `tools/`: scripts de apoio (importar datasets).
+- `scripts/`: atalhos do Windows para instalar e iniciar.
+- `dataset/` e `models/`: dados e modelos gerados (os pesados não vão para o git).
 
-O `src/` antigo pode ficar como `src_legacy/` até vocês confirmarem que a nova
-versão substitui tudo. Se o colega já coletou dados das 3 letras, **guarde o
-CSV** — dá para reaproveitar (ver seção 9).
+O código da primeira versão do projeto ficou em `docs/legado/`, só como
+referência. Se o colega já coletou dados das 3 letras, **guarde o CSV**: dá
+para reaproveitar (ver seção 9).
 
 ---
 
@@ -312,30 +298,41 @@ Cobre o importador de datasets, a validação dos dados, o predictor e a API
 inteira (incluindo o WebSocket recebendo lixo e continuando de pé). Rode antes
 de cada commit que mexer em `backend_api/`, `core_ai/` ou `tools/`.
 
-## 11. Demo web (substitui o app mobile)
+## 11. Front-end (substitui o app mobile)
 
-Já está pronta em `web_demo/index.html` e é servida pela própria API:
+Fica em `frontend/` e é servido pela própria API, na raiz:
 
 ```bash
 uvicorn backend_api.app:app --reload --port 8000
-# abra http://localhost:8000/demo/
+# abra http://localhost:8000
 ```
 
-Como funciona: o **navegador** roda o MediaPipe (WASM, via CDN) e extrai os 21
-pontos; manda esses pontos pela WebSocket `/ws`; o Python responde a letra. A
-suavização é a mesma do `realtime.py`, então o comportamento é idêntico ao da
-versão desktop. O `hand_landmarker.task` é servido pela própria API
-(`/models/hand_landmarker.task`), na mesma origem — sem depender de CDN externo.
+No Windows, `scripts\iniciar.ps1` faz isso e já abre o navegador.
+
+Tem três abas:
+
+- **Alfabeto:** o **navegador** roda o MediaPipe (WASM, via CDN) e extrai os 21
+  pontos da mão dominante; manda esses pontos pela WebSocket `/ws`; o Python
+  responde a letra. A suavização é a mesma do `realtime.py`.
+- **Sinais:** o navegador detecta as duas mãos e a pose, corta o sinal com a
+  mesma regra do `Segmentador` do Python (testado: os cortes saem idênticos) e
+  manda a sequência para `POST /sinais/predict`.
+- **Sobre:** explicação do projeto para a apresentação.
+
+Os modelos `.task` do MediaPipe são servidos pela própria API
+(`/models/hand_landmarker.task` e `/models/pose_landmarker_lite.task`). Só a
+biblioteca do MediaPipe vem do CDN, então **a primeira abertura precisa de
+internet**. Para mexer no visual ou nos textos, veja `frontend/README.md`.
 
 ### No computador funciona direto, sem deploy nenhum
 
-`http://localhost:8000/demo/` abre e a câmera funciona: o navegador trata
+`http://localhost:8000` abre e a câmera funciona: o navegador trata
 `localhost` como origem segura. **Para apresentar no notebook, é só isso.**
 Nada de túnel, nada de deploy.
 
 ### Só o celular exige HTTPS
 
-Abrindo `http://192.168.x.x:8000/demo/` no celular, a câmera não abre. Não é
+Abrindo `http://192.168.x.x:8000` no celular, a câmera não abre. Não é
 bug do código: navegadores só liberam `getUserMedia` em `https://` ou
 `localhost`. A página mostra um aviso explicando isso. Se você quiser mesmo
 rodar no celular, três saídas:
@@ -346,7 +343,7 @@ rodar no celular, três saídas:
    ```
    Abre a URL `https://...` que aparece, no celular. Funciona na hora.
 
-2. **Deploy no Railway** (a API inteira, já com a demo junto). Vira um link
+2. **Deploy no Railway** (a API inteira, já com o front-end junto). Vira um link
    `https://` permanente — bom para a apresentação, sem depender do notebook de
    ninguém estar ligado.
 
@@ -355,7 +352,7 @@ rodar no celular, três saídas:
 
 ### Ajustes de desempenho
 
-Se travar em celular fraco, em `web_demo/index.html`: troque
+Se travar em celular fraco, em `frontend/assets/js/visao.js`: troque
 `delegate: "GPU"` por `"CPU"` (mais estável em alguns Androids), ou baixe a
 resolução pedida no `getUserMedia` de 1280×720 para 640×480. A letra continua
 saindo igual — a rede neural trabalha nos pontos, não nos pixels.
@@ -405,7 +402,7 @@ dia a acurácia despencar sem motivo aparente, é aqui que se olha primeiro.
 2. Cada um grava sua sessão com as 5 primeiras letras. Junta os CSVs, treina,
    testa. **Só avance quando esse ciclo pequeno estiver funcionando.**
 3. Aí sim gravam o alfabeto estático completo.
-4. Com o modelo estável, sobe a API e abre `/demo/` no navegador.
+4. Com o modelo estável, sobe a API e abre `http://localhost:8000` no navegador.
 5. Letras dinâmicas por último — e só se sobrar prazo. É um bom "trabalho
    futuro" no relatório.
 
