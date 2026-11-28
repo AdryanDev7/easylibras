@@ -1,117 +1,95 @@
-# 🤟 EasyLibras — Tradutor de Libras em Tempo Real com IA
+# EasyLibras
 
-Aplicação desenvolvida para reconhecimento e tradução instantânea da Língua Brasileira de Sinais (Libras) para texto utilizando Visão Computacional e Inteligência Artificial.
+Tradutor de Libras em tempo real com visão computacional. A câmera reconhece
+o **alfabeto manual** e **sinais com movimento** (como ÓCULOS, TCHAU e
+SAUDADE) e transforma o que vê em texto.
 
-## 👥 Integrantes da Equipe
-- Enzo da Costa
-- Arthur Rocha
-- Adryan Lima
-- Marcos Muniz
-- Fabrício Lins
+Trabalho de TCD. Equipe: Adryan Lima, Arthur Rocha, Enzo da Costa,
+Fabrício Lins e Marcos Muniz.
 
-## 🛠️ Tecnologias Utilizadas
-- **Linguagem:** Python 3.10+
-- **Visão Computacional:** OpenCV & MediaPipe Hands
-- **Machine Learning:** Scikit-Learn (Random Forest) para o alfabeto; DTW + vizinho mais próximo para sinais dinâmicos
-- **Interface Mobile (Em breve):** React Native
+## Início rápido (Windows)
 
-## 🚀 Como Rodar
+Precisa do Python **3.10, 3.11 ou 3.12** (o MediaPipe ainda não suporta 3.13+).
 
-### 1. Preparar o ambiente
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1   # só na primeira vez
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1    # abre http://localhost:8000
 ```
 
-### 2. Testar câmera e ambiente
-```powershell
-python -m core_ai.check_setup
-```
+A página tem três abas: **Alfabeto**, **Sinais** e **Sobre**. A primeira
+abertura precisa de internet para baixar o MediaPipe.
 
-### 3. Gravar dados
-```powershell
-python -m core_ai.collect_data --letras A,B,C --sessao nome_1 --amostras 300
-```
+## Como funciona
 
-### 3b. (Opcional) Usar o dataset pronto do Kaggle
-```powershell
-pip install kagglehub
-python -m tools.importar_dataset --baixar --inspecionar
-python -m tools.importar_dataset --baixar
-```
-Detalhes e como avaliar sem se enganar: `GUIA.md`, seção 14.
+1. O navegador captura a webcam e o **MediaPipe** encontra 21 pontos em cada
+   mão, além dos pontos do rosto e dos ombros.
+2. **Alfabeto:** a forma da mão dominante vai para um **Random Forest**
+   (scikit-learn), que devolve a letra.
+3. **Sinais:** a sequência de frames, com a posição das mãos em relação ao
+   corpo, é comparada com gravações de exemplo usando **DTW**. Cerca de 5
+   gravações bastam para ensinar um sinal novo.
+4. Se nada for parecido o bastante, o sistema responde que não reconheceu.
 
-### 4. Pré-processar
-```powershell
-python -m core_ai.preprocess
-```
-
-### 5. Treinar
-
-**5.1 Com cruzamento de dados**
-```powershell
-python -m core_ai.train --cv
-```
-
-**5.2 Sem cruzamento de dados**
-```powershell
-python -m core_ai.train
-```
-
-**5.3 Com dataset externo, testando só nas gravações de vocês**
-```powershell
-python -m core_ai.train --cv --sempre-treino "kaggle_*"
-```
-
-### 6. Testar ao vivo
-```powershell
-python -m core_ai.realtime
-```
-
-### 6b. Sinais de verdade (palavras e sinais-nome)
-```powershell
-python -m core_ai.coletar_sinais --sinais OCULOS,SAUDADE,NOME_ADRYAN --sessao adryan_1
-python -m core_ai.treinar_sinais
-python -m core_ai.realtime_sinais --debug
-```
-Duas mãos + rosto/corpo + movimento. Detalhes no `GUIA.md`, seção 15.
-
-### 7. Subir a API + demo web
-```powershell
-uvicorn backend_api.app:app --reload --port 8000
-```
-Abra http://localhost:8000/demo/ (docs da API em `/docs`).
-
-### 8. Testes automáticos
-```powershell
-python -m pytest -q
-```
-
-## 📁 Estrutura do Projeto
+## Estrutura
 
 ```text
-EASYLIBRAS
-│
-├── core_ai/                        # Módulo de IA e Processamento
-│   ├── dataset/                    # Dados brutos ou pontos extraídos (.csv / .json)
-│   ├── collect_data.py             # Script para capturar gestos com MediaPipe
-│   ├── preprocess.py               # Tratamento e normalização dos pontos das mãos
-│   ├── train.py                    # Treinamento do modelo (TensorFlow/PyTorch)
-│   └── model/                      # Modelo treinado salvo (.h5, .tflite ou .pth)
-│       └── libras_model.h5
-│
-├── backend_api/                    # API de Tradução em Tempo Real
-│   ├── app.py                      # Servidor FastAPI / Flask
-│   ├── services/
-│   │   ├── mediapipe_service.py    # Extração de landmarks no backend (se enviar vídeo)
-│   │   └── predictor.py            # Lógica de inferência com o modelo
-│   └── requirements.txt            # Dependências (opencv-python, mediapipe, tensorflow, fastapi)
-│
-└── mobile_app/                     # Aplicativo (Flutter ou React Native)
-    ├── assets/                     # Sons, ícones e fontes
-    ├── src/ / lib/
-    │   ├── components/             # Botões, visualizador de câmera
-    │   ├── screens/                # Tela Principal (Câmera + Tradução), Configurações
-    │   └── services/               # Conexão WebSocket/HTTP com a API
-    └── package.json / pubspec.yaml
+easylibras/
+├── backend_api/          API FastAPI: predição, WebSocket e o front-end
+│   ├── app.py
+│   ├── schemas.py        validação de entrada (Pydantic)
+│   └── services/         inferência do alfabeto
+├── core_ai/              IA: coleta, features, treino e tempo real
+│   └── config.py         caminhos, letras e limiares (ajuste aqui)
+├── frontend/             página web (HTML, CSS e JS puros), ver frontend/README.md
+├── tools/                importação de datasets externos
+├── scripts/              atalhos do Windows: instalar, iniciar, testar
+├── tests/                testes automáticos (pytest)
+├── dataset/              gravações (sinais/ vai para o git; CSVs gerados não)
+├── models/               modelos treinados (gerados, fora do git)
+├── docs/
+│   ├── GUIA.md           guia completo do projeto
+│   └── legado/           código da primeira versão, só como referência
+├── pyproject.toml        configuração do pytest e do ruff
+└── requirements.txt
+```
+
+## Comandos
+
+Com o ambiente ativado (`.\.venv\Scripts\Activate.ps1`):
+
+| Tarefa | Comando |
+|---|---|
+| Subir API + front-end | `uvicorn backend_api.app:app --reload --port 8000` |
+| Gravar letras | `python -m core_ai.collect_data --letras A,B,C --sessao nome_1` |
+| Treinar o alfabeto | `python -m core_ai.preprocess` e depois `python -m core_ai.train --cv` |
+| Gravar sinais | `python -m core_ai.coletar_sinais --sinais OCULOS,TCHAU --sessao nome_1` |
+| Treinar os sinais | `python -m core_ai.treinar_sinais` |
+| Testar ao vivo sem navegador | `python -m core_ai.realtime` ou `python -m core_ai.realtime_sinais` |
+| Importar o dataset do Kaggle | `python -m tools.importar_dataset --baixar` |
+| Recarregar os modelos na API | `Invoke-RestMethod -Method Post http://localhost:8000/reload` |
+| Rodar os testes | `python -m pytest` |
+
+Documentação interativa da API: http://localhost:8000/docs
+
+## Adicionar um sinal novo
+
+1. Grave de 5 a 10 repetições, começando e terminando com as mãos abaixadas:
+   `python -m core_ai.coletar_sinais --sinais OBRIGADO --sessao seunome_1`
+2. Treine: `python -m core_ai.treinar_sinais`
+3. Com a API no ar, recarregue: `Invoke-RestMethod -Method Post http://localhost:8000/reload`
+4. Para o nome aparecer com acento na tela, adicione-o em
+   `NOMES_SINAIS`, no arquivo `frontend/assets/js/config.js`.
+
+Mais detalhes, limitações e como avaliar a acurácia: [`docs/GUIA.md`](docs/GUIA.md).
+
+## Dados utilizados
+
+- **LibraSign (Kaggle):** pontos da mão do alfabeto de A a Z.
+  https://www.kaggle.com/datasets/heitorccf/librasign
+- **Gravações do grupo:** sinais com movimento, gravados com a ferramenta de
+  coleta do projeto (`dataset/sinais/`).
+
+## Tecnologias
+
+Python, FastAPI, MediaPipe (Python e navegador), scikit-learn, NumPy, OpenCV,
+HTML, CSS e JavaScript.

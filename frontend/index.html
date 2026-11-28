@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyLibras — Tradutor de Libras</title>
+  <meta name="description" content="Reconhecimento de Libras em tempo real com visão computacional.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="topo">
+    <div class="topo__conteudo">
+      <a class="marca" href="#alfabeto" aria-label="EasyLibras, início">
+        <img src="assets/img/logo.svg" alt="" width="28" height="28">
+        <span class="marca__nome">EasyLibras</span>
+      </a>
+
+      <nav class="abas" aria-label="Seções">
+        <a class="abas__item" href="#alfabeto" data-aba="alfabeto">Alfabeto</a>
+        <a class="abas__item" href="#sinais" data-aba="sinais">Sinais</a>
+        <a class="abas__item" href="#sobre" data-aba="sobre">Sobre</a>
+      </nav>
+
+      <div class="status" role="status" aria-live="polite">
+        <span class="status__ponto" id="statusPonto"></span>
+        <span id="statusTexto">Conectando…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="pagina">
+
+    <!-- ===================== ÁREA DA CÂMERA (Alfabeto e Sinais) ===================== -->
+    <section class="estudio" id="estudio" hidden>
+      <div class="camera">
+        <div class="camera__quadro">
+          <video id="video" playsinline muted></video>
+          <canvas id="tela" aria-label="Imagem da câmera com os pontos das mãos"></canvas>
+
+          <div class="camera__selo" id="seloEstado">Iniciando câmera…</div>
+          <div class="camera__fps" id="fps"></div>
+
+          <div class="camera__aviso" id="aviso" hidden>
+            <div class="camera__aviso-caixa">
+              <h2 id="avisoTitulo">Não foi possível iniciar</h2>
+              <p id="avisoTexto"></p>
+              <button class="botao" type="button" id="btnTentarDeNovo">Tentar de novo</button>
+            </div>
+          </div>
+        </div>
+        <p class="camera__dica" id="dicaCamera"></p>
+      </div>
+
+      <!-- Painel lateral: ALFABETO -->
+      <aside class="painel" id="painelAlfabeto" aria-label="Resultado do alfabeto" hidden>
+        <div class="cartao">
+          <h2 class="cartao__titulo">Letra detectada</h2>
+          <div class="resultado">
+            <span class="resultado__principal resultado__principal--letra" id="letra"></span>
+          </div>
+          <div class="medidor" aria-hidden="true"><div class="medidor__barra" id="letraBarra"></div></div>
+          <p class="resultado__detalhe" id="letraConfianca">Mostre a mão para a câmera</p>
+        </div>
+
+        <div class="cartao">
+          <div class="cartao__cabecalho">
+            <h2 class="cartao__titulo">Texto</h2>
+            <div class="grupo-botoes">
+              <button class="botao botao--secundario" type="button" id="btnEspaco" title="Espaço (barra de espaço)">Espaço</button>
+              <button class="botao botao--secundario" type="button" id="btnApagarLetra" title="Apagar (Backspace)">Apagar</button>
+              <button class="botao botao--secundario" type="button" id="btnLimparTexto" title="Limpar (tecla C)">Limpar</button>
+            </div>
+          </div>
+          <p class="texto-saida" id="textoAlfabeto" aria-live="polite"></p>
+        </div>
+
+        <div class="cartao">
+          <h2 class="cartao__titulo">Letras que o modelo conhece</h2>
+          <div class="etiquetas" id="listaLetras"><span class="vazio">Carregando…</span></div>
+        </div>
+      </aside>
+
+      <!-- Painel lateral: SINAIS -->
+      <aside class="painel" id="painelSinais" aria-label="Resultado dos sinais" hidden>
+        <div class="cartao">
+          <div class="cartao__cabecalho">
+            <h2 class="cartao__titulo">Sinal reconhecido</h2>
+            <span class="fase" id="fase">Aguardando</span>
+          </div>
+          <div class="resultado">
+            <span class="resultado__principal" id="sinal"></span>
+          </div>
+          <div class="medidor" aria-hidden="true"><div class="medidor__barra" id="sinalBarra"></div></div>
+          <p class="resultado__detalhe" id="sinalDetalhe">Faça o sinal e abaixe as mãos para ver o resultado</p>
+        </div>
+
+        <div class="cartao">
+          <div class="cartao__cabecalho">
+            <h2 class="cartao__titulo">Frase</h2>
+            <div class="grupo-botoes">
+              <button class="botao botao--secundario" type="button" id="btnApagarSinal" title="Apagar última palavra (Backspace)">Apagar</button>
+              <button class="botao botao--secundario" type="button" id="btnLimparFrase" title="Limpar (tecla C)">Limpar</button>
+            </div>
+          </div>
+          <p class="texto-saida" id="frase" aria-live="polite"></p>
+        </div>
+
+        <div class="cartao">
+          <h2 class="cartao__titulo">Opções</h2>
+          <div class="opcoes">
+            <label class="opcao">
+              <input type="checkbox" id="optAutomatico" checked>
+              <span>Corte automático <small>(abaixar as mãos encerra o sinal)</small></span>
+            </label>
+            <label class="opcao">
+              <input type="checkbox" id="optReferencias">
+              <span>Mostrar pontos do rosto e do corpo</span>
+            </label>
+            <label class="opcao">
+              <input type="checkbox" id="optFalar">
+              <span>Falar o resultado em voz alta</span>
+            </label>
+          </div>
+          <button class="botao botao--largo" type="button" id="btnGravar" hidden>Começar gravação</button>
+        </div>
+
+        <div class="cartao">
+          <h2 class="cartao__titulo">Sinais cadastrados</h2>
+          <div class="etiquetas" id="listaSinais"><span class="vazio">Carregando…</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================== SOBRE ===================== -->
+    <section class="sobre" id="sobre" hidden>
+      <div class="sobre__intro">
+        <p class="sobrelinha">Projeto de TCD</p>
+        <h1>Tradução de Libras em tempo real com visão computacional</h1>
+        <p class="sobre__lead">O EasyLibras usa a câmera do computador para reconhecer o alfabeto manual e sinais com movimento da Língua Brasileira de Sinais, e transforma o que vê em texto.</p>
+      </div>
+
+      <div class="sobre__grade">
+        <article class="cartao">
+          <h2 class="cartao__titulo">Como funciona</h2>
+          <ol class="passos">
+            <li><b>Câmera.</b> O navegador captura o vídeo da webcam.</li>
+            <li><b>Pontos do corpo.</b> O MediaPipe encontra 21 pontos em cada mão e os pontos do rosto e dos ombros.</li>
+            <li><b>Alfabeto.</b> A forma de uma mão vai para um Random Forest, que devolve a letra.</li>
+            <li><b>Sinais.</b> A sequência de frames é comparada com gravações de exemplo usando DTW, que aceita velocidades diferentes.</li>
+            <li><b>Resultado.</b> A letra ou palavra aparece na tela. Se nada for parecido, o sistema responde que não reconheceu.</li>
+          </ol>
+        </article>
+
+        <article class="cartao">
+          <h2 class="cartao__titulo">O que o sistema observa</h2>
+          <dl class="parametros">
+            <div><dt>Configuração de mão</dt><dd>formato dos dedos e da palma</dd></div>
+            <div><dt>Ponto de articulação</dt><dd>onde a mão está: olho, bochecha, peito…</dd></div>
+            <div><dt>Movimento</dt><dd>a trajetória da mão ao longo do tempo</dd></div>
+            <div><dt>Orientação da palma</dt><dd>para frente, para dentro, para o lado</dd></div>
+          </dl>
+          <p class="nota">Expressão facial ainda não é usada: é um dos próximos passos.</p>
+        </article>
+
+        <article class="cartao">
+          <h2 class="cartao__titulo">Tecnologias</h2>
+          <ul class="lista-simples">
+            <li>Python, FastAPI e WebSocket</li>
+            <li>MediaPipe (mãos e pose), no Python e no navegador</li>
+            <li>scikit-learn (Random Forest) para o alfabeto</li>
+            <li>DTW com vizinho mais próximo para os sinais</li>
+            <li>HTML, CSS e JavaScript sem framework</li>
+          </ul>
+        </article>
+
+        <article class="cartao">
+          <h2 class="cartao__titulo">Dados</h2>
+          <ul class="lista-simples">
+            <li><b>LibraSign (Kaggle):</b> pontos da mão do alfabeto de A a Z</li>
+            <li><b>Gravações do grupo:</b> sinais com movimento, gravados com a ferramenta de coleta do projeto</li>
+          </ul>
+        </article>
+
+        <article class="cartao">
+          <h2 class="cartao__titulo">Próximo passo: perfis de sinal-nome</h2>
+          <p class="paragrafo">O sinal-nome é o "nome" que a comunidade surda dá a cada pessoa a partir de uma característica, como óculos, cabelo cacheado ou covinha. Ele é único e só faz sentido dentro do grupo que o criou. A ideia é que cada usuário tenha um perfil com os sinais-nome das pessoas que conhece, cadastrados com poucas gravações.</p>
+        </article>
+
+        <article class="cartao">
+          <h2 class="cartao__titulo">Equipe</h2>
+          <ul class="equipe">
+            <li>Adryan Lima</li>
+            <li>Arthur Rocha</li>
+            <li>Enzo da Costa</li>
+            <li>Fabrício Lins</li>
+            <li>Marcos Muniz</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <span>EasyLibras · Trabalho de TCD</span>
+    <span class="rodape__atalhos">Atalhos: <kbd>Espaço</kbd> espaço / gravar · <kbd>Backspace</kbd> apagar · <kbd>C</kbd> limpar</span>
+  </footer>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
