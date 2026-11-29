@@ -1,3 +1,5 @@
+teste 1
+
 # EasyLibras
 
 Tradutor de Libras em tempo real com visão computacional. A câmera reconhece
