@@ -5,7 +5,6 @@
 # Arquivos binarios: nunca converter nem tentar mostrar diff
 *.task    binary
 *.npz     binary
-*.pickle  binary
 *.joblib  binary
 *.png     binary
 *.jpg     binary

@@ -86,14 +86,11 @@ Resumo do que importa para quem vai mexer:
 
 - `core_ai/`: toda a IA (coleta, treino, tempo real). Ajustes em `core_ai/config.py`.
 - `backend_api/`: a API FastAPI, que também serve o front-end.
-- `frontend/`: a página web (HTML, CSS e JS puros). Guia próprio em `frontend/README.md`.
+- `frontend/`: a página web (React + Vite). Guia próprio em `frontend/README.md`.
 - `tools/`: scripts de apoio (importar datasets).
 - `scripts/`: atalhos do Windows para instalar e iniciar.
 - `dataset/` e `models/`: dados e modelos gerados (os pesados não vão para o git).
 
-O código da primeira versão do projeto ficou em `docs/legado/`, só como
-referência. Se o colega já coletou dados das 3 letras, **guarde o CSV**: dá
-para reaproveitar (ver seção 9).
 
 ---
 
@@ -218,34 +215,6 @@ sendo a mesma base.
 
 ---
 
-## 9. Aproveitar o `data.pickle` antigo
-
-O arquivo antigo tem **500 amostras de 5 letras: A, B, C, L e V** (100 de cada).
-Formato: 42 números por amostra (x,y dos 21 pontos, intercalados), já
-transladados pelo canto da caixa da mão.
-
-Converter:
-
-```
-python -m tools.importar_pickle --arquivo data.pickle --sessao legacy_adryan
-```
-
-**Para que serve:** validar o pipeline inteiro hoje, sem câmera. Converte,
-roda preprocess e train, sobe a API — se tudo isso funcionar, o único passo que
-falta testar é a webcam.
-
-**Para que NÃO serve: o modelo final.** O que o formato antigo perdeu:
-
-| Falta | Consequência |
-|---|---|
-| coordenada `z` | preenchida com 0; dados novos terão z real, então não misture os dois no mesmo treino |
-| qual mão foi usada | assumido `Right` (`--lado Left` se foi a esquerda) |
-| resolução da câmera | assumida 640×480 (`--resolucao 1280x720` se foi outra) |
-| identificação de sessão | tudo vira uma sessão só, então a acurácia sai inflada |
-
-Recoletar as mesmas 5 letras com `collect_data.py` leva uns 5 minutos e produz
-dado melhor. Vale muito mais a pena.
-
 ## 10. Subir a API
 
 ```bash
@@ -352,7 +321,7 @@ rodar no celular, três saídas:
 
 ### Ajustes de desempenho
 
-Se travar em celular fraco, em `frontend/assets/js/visao.js`: troque
+Se travar em celular fraco, em `frontend/src/config/mediapipe.js`: troque
 `delegate: "GPU"` por `"CPU"` (mais estável em alguns Androids), ou baixe a
 resolução pedida no `getUserMedia` de 1280×720 para 640×480. A letra continua
 saindo igual — a rede neural trabalha nos pontos, não nos pixels.
