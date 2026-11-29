@@ -33,151 +33,407 @@ Fabrício Lins e Marcos Muniz.
 
 ## Passo a passo
 
-### 0. Requisitos
+# EasyLibras
 
-| O quê | Versão | Observação |
-|---|---|---|
-| Python | **3.10, 3.11 ou 3.12** | o `pyproject.toml` bloqueia 3.13+ |
-| Node.js | **18+** | só para compilar o front-end (<https://nodejs.org>) |
-| Webcam | | a câmera só abre em `http://localhost` ou `https://` |
-| Internet | | na 1ª vez: baixa o MediaPipe (WASM e modelos `.task`) e o dataset do Kaggle |
+Traduz Libras em texto usando a webcam.
 
-### 1. Instalar (só na primeira vez)
+- **Alfabeto:** você faz uma letra com a mão e ela aparece no texto.
+- **Sinais:** você faz um sinal com movimento (como TCHAU) e a palavra aparece.
 
-**Windows** — um comando faz tudo (cria o `.venv`, instala o Python e compila o front):
+Como funciona: a câmera acha os pontos da mão (e do rosto e dos ombros, nos sinais). O programa compara esses pontos com o que aprendeu e mostra o resultado.
+
+---
+
+## O que você precisa
+
+| Item | Detalhe |
+|---|---|
+| Sistema | Windows com PowerShell |
+| Python | 3.10, 3.11 ou 3.12 (o 3.13 não funciona) |
+| Node.js | 18 ou mais novo |
+| Webcam | qualquer uma |
+| Internet | na primeira vez, para baixar modelos e o dataset |
+
+---
+
+## Rodar pela primeira vez
+
+### 1. Instalar
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1
 ```
 
-**Linux / macOS** (ou se preferir manual):
+Isso cria a pasta `.venv`, instala as bibliotecas do Python e monta o site (`npm install` e `npm run build`).
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+### 2. Ativar o ambiente
 
-cd frontend
-npm install
-npm run build        # gera frontend/dist, que a API serve
-cd ..
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
-> `frontend/dist` não vai para o git. Sem `npm run build` a API sobe, mas a
-> página não abre (`/` redireciona para `/docs`).
+O terminal passa a mostrar `(.venv)` no começo da linha. Faça isso toda vez que abrir um terminal novo, antes dos comandos `python` abaixo.
 
-Nos próximos passos, ative o ambiente antes de rodar comandos Python:
-`.\.venv\Scripts\Activate.ps1` (Windows) ou `source .venv/bin/activate`.
+### 3. Treinar o alfabeto
 
-### 2. Treinar o alfabeto com o dataset do Kaggle
-
-O alfabeto A–Z vem do dataset
-[LibraSign (Kaggle)](https://www.kaggle.com/datasets/heitorccf/librasign).
-Um comando baixa, importa, pré-processa e treina:
-
-```bash
+```powershell
 python -m tools.preparar_alfabeto
 ```
 
-Resultado: `models/libras_rf.joblib`.
+Em um comando só, ele baixa o dataset do Kaggle, junta com as letras que você gravou (se houver), treina e salva o modelo. Se o Kaggle falhar, ele segue só com as suas gravações.
 
-O que ele faz, por ordem:
+### 4. Treinar os sinais (só se você gravou sinais)
 
-1. Baixa o dataset (`kagglehub`) e grava `dataset/externos/kaggle_librasign.csv`.
-2. Se existirem gravações suas (`dataset/raw_landmarks.csv`), **junta as duas fontes**.
-3. Roda o `preprocess` e o `train`. Com Kaggle + gravações suas, o Kaggle fica
-   sempre no treino e a acurácia mostrada é medida **nas suas gravações**, que
-   é o número honesto.
-
-Leia a saída do passo 1: ela diz qual coluna virou "letra", quantas amostras
-há por letra e se as coordenadas estão em 0..1. Se ele errar a coluna da letra,
-veja a seção [Se a letra sair errada](#se-a-letra-sair-errada).
-
-### 3. Se o Kaggle falhar: grave as suas letras
-
-O Kaggle é opcional. Se o download falhar (sem internet, dataset fora do ar,
-formato mudou), o `preparar_alfabeto` **avisa e continua com o que você gravou**.
-Se não houver nada gravado, ele diz o que fazer. Os dois caminhos:
-
-**a) Gravar com a webcam** (abre uma janela do OpenCV):
-
-```bash
-python -m core_ai.collect_data --letras A,B,C,D,E --sessao seunome_1
-python -m tools.preparar_alfabeto --so-meu
-```
-
-- `ESPAÇO` começa a gravar a letra (contagem de 3 s), `N` pula, `ESC` sai.
-- Mude ângulo, distância e altura da mão durante a gravação.
-- **Use um nome de sessão novo a cada gravação** (`seunome_1`, `seunome_2`,
-  outra pessoa, outro dia, outra luz). O treino separa treino e teste por
-  sessão; com uma sessão só, a acurácia sai inflada.
-- `--so-meu` ignora o Kaggle de propósito.
-
-**b) Baixar o Kaggle na mão** e apontar a pasta (quando só o download automático falha):
-
-```bash
-# baixe o zip em https://www.kaggle.com/datasets/heitorccf/librasign e extraia
-python -m tools.preparar_alfabeto --origem C:\caminho\da\pasta
-```
-
-Também dá para **misturar**: importe o Kaggle e grave só as letras em que o
-modelo erra. Depois de gravar mais, rode `python -m tools.preparar_alfabeto`
-de novo (ele reaproveita o Kaggle já importado; `--refazer` reimporta).
-
-### 4. Treinar os sinais (ÓCULOS, TCHAU, SAUDADE)
-
-As gravações de exemplo já estão em `dataset/sinais/`:
-
-```bash
+```powershell
 python -m core_ai.treinar_sinais
 ```
 
-Resultado: `models/sinais_knn.joblib`. Sem isso a aba **Sinais** não funciona.
+Como gravar os sinais está mais abaixo.
 
-### 5. Subir a API + front-end
-
-**Windows:** `powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1`
-(sobe e abre o navegador).
-
-**Qualquer sistema:**
-
-```bash
-uvicorn backend_api.app:app --port 8000
-```
-
-Abra **<http://localhost:8000>** e permita a câmera. Na 1ª subida a API baixa
-`hand_landmarker.task` e `pose_landmarker_lite.task` para `models/` (precisa de
-internet uma vez).
-
-Confira se está tudo no ar em <http://localhost:8000/health>:
-`modelo_carregado: true` (alfabeto) e `sinais_carregados: true` (sinais).
-
-Para **retreinar sem reiniciar** o servidor:
+### 5. Ligar
 
 ```powershell
-Invoke-RestMethod -Method Post http://localhost:8000/reload       # PowerShell
-curl -X POST http://localhost:8000/reload                          # Linux/macOS
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1
 ```
 
-### 6. (Só para quem vai mexer no front) Modo desenvolvimento
+O navegador abre em **http://localhost:8000**. Para parar, aperte `Ctrl + C` no terminal.
 
-Dois terminais, com recarga automática da página:
+> A câmera só funciona em `http://localhost:8000` (ou `https://`). Não abra por IP.
 
-```bash
-# terminal 1 — API
-uvicorn backend_api.app:app --reload --port 8000
+---
 
-# terminal 2 — front-end
+## Usando o site
+
+O site tem três abas: **Alfabeto**, **Sinais** e **Sobre**.
+
+**Alfabeto**
+- Faça a letra com uma mão, parada, de frente para a câmera.
+- A letra entra no texto quando fica firme por um instante.
+- Tirar a mão da frente da câmera por cerca de 1 segundo adiciona um espaço.
+
+**Sinais**
+- Mostre o rosto e os ombros.
+- Comece com as mãos abaixo da linha tracejada, faça o sinal e abaixe as mãos. A palavra aparece.
+- Opções na tela:
+  - **Corte automático:** abaixar as mãos termina o sinal. Se desmarcar, aparece um botão para começar e parar a gravação.
+  - **Mostrar pontos do rosto e do corpo.**
+  - **Falar o resultado em voz alta.**
+
+**Atalhos do teclado**
+
+| Tecla | Alfabeto | Sinais |
+|---|---|---|
+| `Espaço` | adiciona um espaço | começa e para a gravação (corte automático desligado) |
+| `Backspace` | apaga a última letra | apaga a última palavra |
+| `C` | limpa o texto | limpa o texto |
+
+---
+
+## Todos os comandos
+
+Rode todos na pasta do projeto, com o ambiente ativado (`.\.venv\Scripts\Activate.ps1`).
+
+### Scripts prontos
+
+| Comando | O que faz |
+|---|---|
+| `powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1` | Instala tudo (Python e site) |
+| `powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1` | Liga a API e abre o site |
+| `powershell -ExecutionPolicy Bypass -File scripts\testar.ps1` | Roda os testes automáticos |
+
+### Conferir se o computador está pronto
+
+```powershell
+python -m core_ai.check_setup
+```
+
+Confere o Python, as bibliotecas e a câmera, e mostra o esqueleto da sua mão na tela. Se esse comando funcionar, o resto funciona.
+
+| Opção | O que faz |
+|---|---|
+| `--camera 1` | usa a câmera número 1 (a padrão é a 0) |
+| `--sem-camera` | pula o teste da câmera |
+
+---
+
+### Alfabeto
+
+**Termo importante: sessão.** É uma rodada de gravação. Use um nome novo para cada pessoa, dia ou luz diferente. O treino usa isso para testar o modelo em gravações que ele não viu.
+
+#### Gravar as suas letras
+
+```powershell
+python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C
+```
+
+Na janela da câmera: `Espaço` começa (com contagem de 3 segundos), `N` pula a letra e `ESC` sai. O que já foi gravado fica salvo.
+
+Para o alfabeto inteiro:
+
+```powershell
+python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+```
+
+| Opção | O que faz |
+|---|---|
+| `--sessao NOME` | nome da gravação (obrigatório) |
+| `--letras A,B,C` | letras que vai gravar, separadas por vírgula (obrigatório) |
+| `--amostras 400` | quantas amostras por letra (padrão: 300) |
+| `--camera 1` | número da câmera (padrão: 0) |
+| `--resolucao 640x480` | tamanho da imagem (padrão: 1280x720) |
+| `--saida arquivo.csv` | onde salvar (padrão: `dataset/raw_landmarks.csv`) |
+
+#### Importar o dataset do Kaggle
+
+```powershell
+python -m tools.importar_dataset --baixar
+```
+
+Salva em `dataset/externos/kaggle_librasign.csv`. As letras H, J, K, X, Z e Ç entram por padrão.
+
+| Opção | O que faz |
+|---|---|
+| `--baixar` | baixa do Kaggle |
+| `--origem CAMINHO` | usa uma pasta ou arquivo que você já baixou (use `--baixar` **ou** `--origem`) |
+| `--inspecionar` | só mostra o que encontrou, sem salvar nada |
+| `--nome NOME` | nome do arquivo de saída (padrão: `kaggle_librasign`) |
+| `--excluir-dinamicas` | tira as letras com movimento (H, J, K, X, Z, Ç) |
+| `--max-por-letra 300` | limita as amostras por letra |
+| `--espelhar` | inverte a mão (use se as letras saírem trocadas no teste) |
+| `--lado Left` | lado da mão quando o dataset não informa (padrão: `Right`) |
+| `--resolucao 640x480` | tamanho das imagens originais |
+| `--col-rotulo NOME` | coluna que tem a letra, se não for achada sozinha |
+| `--col-pessoa NOME` | coluna que diz quem gravou |
+| `--ordem blocos` | para CSV sem nomes de coluna: `x0..x20,y0..y20,z0..z20` (padrão: `intercalado`, ou seja, `x0,y0,z0,x1...`) |
+| `--seed 42` | número usado para sortear amostras |
+
+#### Preparar tudo de uma vez
+
+```powershell
+python -m tools.preparar_alfabeto
+```
+
+Baixa o Kaggle, junta com as suas gravações, processa e treina.
+
+| Opção | O que faz |
+|---|---|
+| `--refazer` | importa o Kaggle de novo (sem isso, ele pula se já foi importado) |
+| `--so-meu` | ignora o Kaggle e treina só com as suas gravações |
+| `--origem CAMINHO` | usa o Kaggle que você já baixou |
+| `--max-por-letra 300` | limita as amostras do Kaggle por letra |
+| `--cv` | faz o teste honesto no final (explicado abaixo) |
+| `--espelhar` | repassa `--espelhar` ao importador |
+| `--resolucao 640x480` | repassa `--resolucao` ao importador |
+
+#### Processar e treinar, passo a passo
+
+Use quando quiser controlar cada etapa.
+
+```powershell
+python -m core_ai.preprocess
+python -m core_ai.train
+```
+
+`preprocess` junta suas gravações com o Kaggle e prepara os números. `train` treina o modelo e salva em `models\libras_rf.joblib`.
+
+**`preprocess`**
+
+| Opção | O que faz |
+|---|---|
+| `--sem-externos` | usa só as suas gravações, sem o Kaggle |
+| `--entrada a.csv b.csv` | usa só esses arquivos |
+| `--saida arquivo.npz` | onde salvar (padrão: `dataset/processed.npz`) |
+
+**`train`**
+
+| Opção | O que faz |
+|---|---|
+| `--cv` | **teste honesto:** treina e testa várias vezes, sempre em sessões que o modelo não viu. A nota fica perto da vida real |
+| `--sempre-treino "kaggle_*"` | o Kaggle fica sempre no treino. O teste é feito só nas suas gravações |
+| `--teste-sessoes adryan_1,enzo_1` | escolhe quais sessões ficam no teste |
+| `--so-avaliar` | salva o modelo do split de treino, em vez de retreinar com tudo |
+| `--arvores 400` | quantidade de árvores do modelo (padrão: 400) |
+| `--aug 3` | cópias levemente alteradas de cada amostra no treino (padrão: 3) |
+| `--entrada` / `--saida` | trocam os arquivos de entrada e saída |
+
+Comando que mais vale rodar depois de gravar letras suas:
+
+```powershell
+python -m core_ai.train --cv --sempre-treino "kaggle_*"
+```
+
+#### Testar o alfabeto sem o site
+
+```powershell
+python -m core_ai.realtime
+```
+
+Abre uma janela com a câmera. Teclas: `ESC` sai, `C` limpa o texto, `B` apaga a última letra.
+
+| Opção | O que faz |
+|---|---|
+| `--camera 1` | número da câmera |
+| `--conf 0.65` | confiança mínima para aceitar uma letra |
+| `--resolucao 640x480` | tamanho da imagem |
+| `--modelo caminho.joblib` | usa outro modelo |
+
+---
+
+### Sinais
+
+#### Gravar sinais
+
+```powershell
+python -m core_ai.coletar_sinais --sinais OCULOS,SAUDADE,TCHAU --sessao adryan_1
+```
+
+Na janela: `Espaço` começa (contagem de 2 segundos) e termina a gravação, `D` descarta a última, `N` pula para o próximo sinal e `ESC` sai. A gravação também termina sozinha quando você abaixa as mãos.
+
+Dicas:
+- Comece e termine com as mãos abaixadas.
+- Enquadre do quadril para cima, com o rosto inteiro na tela.
+- Grave pelo menos 5 vezes cada sinal, com 2 ou mais pessoas (uma `--sessao` por pessoa).
+- Nomes de sinal usam letras, números e `_` (exemplo: `POR_FAVOR`, `NOME_ADRYAN`).
+
+Grave também gestos que o sistema deve **ignorar**, como coçar o rosto ou ajeitar o cabelo. O nome começa com `_`:
+
+```powershell
+python -m core_ai.coletar_sinais --sinais _NADA --sessao adryan_1 --repeticoes 10
+```
+
+| Opção | O que faz |
+|---|---|
+| `--sinais A,B` | sinais que vai gravar (obrigatório) |
+| `--sessao NOME` | nome da gravação, pessoa e dia (obrigatório) |
+| `--repeticoes 5` | quantas vezes grava cada sinal (padrão: 5) |
+| `--camera 1` | número da câmera |
+| `--resolucao 640x480` | tamanho da imagem |
+
+#### Treinar os sinais
+
+```powershell
+python -m core_ai.treinar_sinais
+```
+
+Leva alguns segundos. No final mostra a nota (testada em sessões que ele não viu) e quais sinais se confundem.
+
+| Opção | O que faz |
+|---|---|
+| `--sem-avaliar` | pula o teste e só treina |
+| `--sem-espelho` | não cria a cópia espelhada das gravações (a cópia faz o sinal funcionar também para canhotos) |
+| `--fator-limiar 1.3` | quanto maior, mais ele aceita. Quanto menor, mais vezes responde "não reconheci" |
+| `--k 1` | quantas gravações parecidas ele considera (padrão: 1) |
+| `--pasta caminho` | pasta das gravações (padrão: `dataset\sinais`) |
+| `--saida arquivo.joblib` | onde salvar o modelo |
+
+#### Testar os sinais sem o site
+
+```powershell
+python -m core_ai.realtime_sinais
+```
+
+Faça o sinal e abaixe as mãos. Teclas: `ESC` sai, `C` limpa, `B` apaga a última palavra.
+
+| Opção | O que faz |
+|---|---|
+| `--debug` | mostra na tela os pontos olho, bochecha, peito etc. |
+| `--manual` | `Espaço` marca o começo e o fim do sinal |
+| `--camera 1` | número da câmera |
+| `--resolucao 640x480` | tamanho da imagem |
+| `--modelo caminho.joblib` | usa outro modelo |
+
+---
+
+### API (o servidor)
+
+O `iniciar.ps1` já liga a API. Para ligar na mão:
+
+```powershell
+python -m uvicorn backend_api.app:app --host 127.0.0.1 --port 8000
+```
+
+Endereços úteis (com a API ligada):
+
+| Endereço | O que faz |
+|---|---|
+| `http://localhost:8000` | o site |
+| `http://localhost:8000/docs` | página que lista e permite testar todos os endereços |
+| `GET /health` | mostra se a API está no ar e quais modelos carregaram |
+| `GET /labels` | letras que o modelo conhece |
+| `GET /sinais/labels` | sinais que o modelo conhece |
+| `POST /predict` | recebe os pontos de uma mão e devolve a letra |
+| `POST /predict/frame` | recebe uma imagem e devolve a letra |
+| `POST /sinais/predict` | recebe a sequência de um sinal e devolve a palavra |
+| `POST /reload` | recarrega os modelos do disco, sem reiniciar a API |
+| `WebSocket /ws` | usado pelo site para mandar a mão a cada quadro |
+
+Depois de treinar de novo, você pode reiniciar a API ou rodar:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8000/reload
+```
+
+---
+
+### Site (pasta `frontend`)
+
+Só precisa disto se for mexer no site.
+
+```powershell
 cd frontend
-npm install        # só na 1ª vez
-npm run dev        # abre http://localhost:5173
+npm install
 ```
 
-O Vite repassa `/health`, `/labels`, `/sinais`, `/models`, `/reload` e a
-WebSocket `/ws` para a API na porta 8000 (`frontend/vite.config.js`). Para a API
-em outro endereço: `VITE_API_URL=http://host:porta npm run dev`.
-Detalhes da organização do código: [`frontend/README.md`](frontend/README.md).
+| Comando | O que faz |
+|---|---|
+| `npm install` | instala as bibliotecas (só na primeira vez) |
+| `npm run build` | monta o site em `frontend\dist`, que a API serve. **Rode depois de mudar qualquer arquivo do site** |
+| `npm run dev` | modo desenvolvimento em `http://localhost:5173`, com recarga automática. A API precisa estar ligada na porta 8000 |
+| `npm test` | roda os testes do site |
+| `npm run lint` | procura erros de estilo no código |
 
+---
+
+### Testes do Python
+
+```powershell
+python -m pytest
+```
+
+---
+
+## Receitas
+
+**Melhorar o alfabeto com as suas letras**
+
+```powershell
+python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+python -m core_ai.preprocess
+python -m core_ai.train --cv --sempre-treino "kaggle_*"
+```
+
+Depois reinicie a API.
+
+**Adicionar um sinal novo**
+
+```powershell
+python -m core_ai.coletar_sinais --sinais NOME_DO_SINAL --sessao adryan_1
+python -m core_ai.treinar_sinais
+```
+
+Depois reinicie a API.
+
+**Usar a mão esquerda**
+
+Troque `MAO_DOMINANTE` para `"Left"` nestes dois arquivos:
+- `core_ai\config.py`
+- `frontend\src\config\reconhecimento.js` (e rode `npm run build`)
+
+**Usar só as suas gravações, sem o Kaggle**
+
+```powershell
+python -m tools.preparar_alfabeto --so-meu
+```
 ---
 
 ## A API
