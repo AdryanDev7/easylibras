@@ -24,7 +24,8 @@ Formatos de CSV reconhecidos sozinhos (o script tenta nesta ordem):
   b) 63 colunas numericas em sequencia x0,y0,z0,x1,y1,z1,...  (--ordem intercalado)
      ou x0..x20,y0..y20,z0..z20                              (--ordem blocos)
   c) 42 colunas numericas (so x,y)  -> z = 0
-  d) uma pasta por letra (A/, B/, ...) com CSVs dentro -> o rotulo vem da pasta
+  d) uma pasta por letra (A/, B/, ...) ou um arquivo por letra (A.csv, B.csv, ...)
+     sem coluna de rotulo -> o rotulo vem do nome da pasta/arquivo
 
 Coluna de rotulo: label, letter, letra, class, classe, sign, sinal, target, y,
 ou a unica coluna de texto. Use --col-rotulo se nao for nenhuma dessas.
@@ -224,12 +225,16 @@ def extrair_pontos(df: pd.DataFrame, ignorar: set[str], ordem: str) -> tuple[np.
 
 
 def _rotulo_da_pasta(arquivo: Path, origem: Path) -> str | None:
-    if arquivo == origem:
-        return None
-    pasta = arquivo.parent.name.strip().upper()
-    pasta = SINONIMOS_ROTULO.get(pasta, pasta)
-    if len(pasta) == 1 or pasta in SINONIMOS_ROTULO.values():
-        return pasta
+    """Rotulo quando o CSV nao tem coluna de letra: vem da pasta (A/x.csv)
+    ou do nome do arquivo (A.csv, B.csv, ... -- formato do Kaggle librasign).
+    """
+    candidatos = [arquivo.stem] if arquivo == origem else [arquivo.parent.name, arquivo.stem]
+    for nome in candidatos:
+        nome = nome.strip().upper()
+        nome = SINONIMOS_ROTULO.get(nome, nome)
+        # so letras: a pasta de versao do Kaggle chama "1" e nao e rotulo
+        if (len(nome) == 1 and nome.isalpha()) or nome in SINONIMOS_ROTULO.values():
+            return nome
     return None
 
 
