@@ -1,0 +1,82 @@
+/* Câmera */
+.camera { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.camera__quadro {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--cor-camera);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.camera__quadro video { display: none; }
+
+.camera__quadro canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.camera__selo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 17, 21, 0.72);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+}
+.camera__selo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9aa1ad;
+}
+.camera__selo--ativo::before { background: #34c27a; }
+.camera__selo--gravando::before { background: #ef4444; }
+
+.camera__fps {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 17, 21, 0.6);
+  color: #d6d9df;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.camera__fps:empty { display: none; }
+
+.camera__dica { margin: 0; font-size: 13px; color: var(--cor-texto-suave); }
+
+.camera__aviso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 17, 21, 0.88);
+}
+.camera__aviso-caixa {
+  max-width: 460px;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  padding: 24px;
+}
+.camera__aviso-caixa h2 { margin: 0 0 8px; font-size: 17px; }
+.camera__aviso-caixa p { margin: 0 0 16px; color: var(--cor-texto-suave); }
+.camera__aviso-caixa code {
+  font-size: 13px;
+  background: var(--cor-superficie-alta);
+  padding: 1px 5px;
+  border-radius: 4px;
+}

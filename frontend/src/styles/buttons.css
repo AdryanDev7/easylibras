@@ -1,0 +1,31 @@
+/* Botões */
+.grupo-botoes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.botao {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--cor-destaque);
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  cursor: pointer;
+}
+.botao:hover { background: var(--cor-destaque-hover); border-color: var(--cor-destaque-hover); }
+
+.botao--secundario {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+.botao--secundario:hover { background: var(--cor-superficie-alta); border-color: var(--cor-borda-forte); }
+
+.botao--largo { width: 100%; margin-top: 14px; min-height: 44px; }
+.botao--gravando { background: var(--cor-erro); border-color: var(--cor-erro); }
+.botao--gravando:hover { background: var(--cor-erro-hover); border-color: var(--cor-erro-hover); }

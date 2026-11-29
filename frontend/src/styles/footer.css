@@ -1,0 +1,22 @@
+/* Rodapé */
+.rodape {
+  max-width: var(--largura-maxima);
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--cor-texto-suave);
+}
+kbd {
+  font-family: var(--fonte);
+  font-size: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--cor-borda);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--cor-superficie);
+}

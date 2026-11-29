@@ -1,0 +1,72 @@
+/* =====================================================================
+   EasyLibras — estilos
+   Para mudar a cara do site, comece pelas variáveis logo abaixo.
+   O tema escuro é o padrão; o claro entra com <html data-tema="claro">.
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Cores (tema escuro) */
+  --cor-fundo: #14161b;
+  --cor-superficie: #1c1f26;
+  --cor-superficie-alta: #262a33;
+  --cor-borda: #2e333d;
+  --cor-borda-forte: #3d4350;
+  --cor-texto: #e6e8ec;
+  --cor-texto-suave: #9aa3b2;
+  --cor-texto-apagado: #4b5160;
+
+  --cor-destaque: #3b6fe0;
+  --cor-destaque-hover: #2f5ec4;
+  --cor-destaque-texto: #8fb0ff;
+  --cor-destaque-fundo: #1d2a4a;
+  --cor-destaque-borda: #2f4a85;
+  --cor-sobre-destaque: #ffffff;
+
+  --cor-ok: #3ecf8e;
+  --cor-alerta: #e0a83a;
+  --cor-erro: #f2574b;
+  --cor-erro-hover: #d4443a;
+  --cor-erro-fundo: #3a1d1f;
+  --cor-medidor-baixo: #c9a04a;
+  --cor-camera: #0b0c0f;
+
+  /* Tipografia */
+  --fonte: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Medidas */
+  --raio: 12px;
+  --raio-pequeno: 8px;
+  --largura-painel: 380px;
+  --largura-maxima: 1440px;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  --cor-fundo: #f4f5f7;
+  --cor-superficie: #ffffff;
+  --cor-superficie-alta: #f4f5f7;
+  --cor-borda: #e1e4e9;
+  --cor-borda-forte: #cfd3da;
+  --cor-texto: #14171c;
+  --cor-texto-suave: #5b6270;
+  --cor-texto-apagado: #c9ccd3;
+
+  --cor-destaque: #1d4ed8;
+  --cor-destaque-hover: #1e3a8a;
+  --cor-destaque-texto: #1d4ed8;
+  --cor-destaque-fundo: #e8eefc;
+  --cor-destaque-borda: #c3d2f7;
+
+  --cor-ok: #127a4a;
+  --cor-alerta: #a15c07;
+  --cor-erro: #b42318;
+  --cor-erro-hover: #8f1c13;
+  --cor-erro-fundo: #fdecec;
+  --cor-camera: #0f1115;
+
+  --sombra: 0 1px 2px rgba(20, 23, 28, 0.06);
+}

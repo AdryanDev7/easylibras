@@ -1,0 +1,15 @@
+/* Página */
+.pagina {
+  flex: 1;
+  width: 100%;
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.estudio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--largura-painel);
+  gap: 24px;
+  align-items: start;
+}
