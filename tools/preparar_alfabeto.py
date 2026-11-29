@@ -1,28 +1,4 @@
-"""
-Prepara o modelo do ALFABETO em um comando so.
 
-    python -m tools.preparar_alfabeto
-
-Faz, nesta ordem:
-  1. baixa e importa o dataset do Kaggle (heitorccf/librasign)
-  2. junta com as letras que voces gravaram (dataset/raw_landmarks.csv), se houver
-  3. pre-processa e treina  ->  models/libras_rf.joblib
-
-Se o Kaggle falhar (sem internet, dataset fora do ar, formato mudou...), NADA
-quebra: o script avisa e segue so com as letras gravadas por voces. Se nao
-houver nenhuma gravacao, ele diz exatamente o que gravar.
-
-Outras formas de uso:
-
-    python -m tools.preparar_alfabeto --origem C:\\Downloads\\librasign   # zip baixado na mao
-    python -m tools.preparar_alfabeto --so-meu                          # ignora o Kaggle
-    python -m tools.preparar_alfabeto --refazer                         # reimporta o Kaggle
-
-Gravar as proprias letras (a qualquer momento, antes ou depois):
-
-    python -m core_ai.collect_data --letras A,B,C --sessao seunome_1
-    python -m tools.preparar_alfabeto          # reaproveita o Kaggle ja importado
-"""
 from __future__ import annotations
 
 import argparse
@@ -82,7 +58,8 @@ def main(argv=None) -> int:
     p.add_argument("--cv", action="store_true", help="roda validacao cruzada no treino")
     args = p.parse_args(argv)
 
-    extra = []
+    # Todas as letras do Kaggle entram no treino (inclusive H, J, K, X, Z).
+    extra = ["--incluir-dinamicas"]
     if args.espelhar:
         extra.append("--espelhar")
     if args.resolucao:
