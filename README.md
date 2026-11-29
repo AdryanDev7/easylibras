@@ -163,7 +163,7 @@ Confere o Python, as bibliotecas e a câmera, e mostra o esqueleto da sua mão n
 #### Gravar as suas letras
 
 ```powershell
-python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C
+python -m core_ai.collect_data --sessao (SEU_NOME) --letras A,B,C
 ```
 
 Na janela da câmera: `Espaço` começa (com contagem de 3 segundos), `N` pula a letra e `ESC` sai. O que já foi gravado fica salvo.
@@ -171,7 +171,7 @@ Na janela da câmera: `Espaço` começa (com contagem de 3 segundos), `N` pula a
 Para o alfabeto inteiro:
 
 ```powershell
-python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+python -m core_ai.collect_data --sessao (SEU_NOME)--letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
 ```
 
 | Opção | O que faz |
@@ -284,7 +284,7 @@ Abre uma janela com a câmera. Teclas: `ESC` sai, `C` limpa o texto, `B` apaga a
 #### Gravar sinais
 
 ```powershell
-python -m core_ai.coletar_sinais --sinais OCULOS,SAUDADE,TCHAU --sessao adryan_1
+python -m core_ai.coletar_sinais --sinais OCULOS,SAUDADE,TCHAU --sessao (SEU_NOME)
 ```
 
 Na janela: `Espaço` começa (contagem de 2 segundos) e termina a gravação, `D` descarta a última, `N` pula para o próximo sinal e `ESC` sai. A gravação também termina sozinha quando você abaixa as mãos.
@@ -298,7 +298,7 @@ Dicas:
 Grave também gestos que o sistema deve **ignorar**, como coçar o rosto ou ajeitar o cabelo. O nome começa com `_`:
 
 ```powershell
-python -m core_ai.coletar_sinais --sinais _NADA --sessao adryan_1 --repeticoes 10
+python -m core_ai.coletar_sinais --sinais _NADA --sessao (SEU_NOME) --repeticoes 10
 ```
 
 | Opção | O que faz |
@@ -407,7 +407,7 @@ python -m pytest
 **Melhorar o alfabeto com as suas letras**
 
 ```powershell
-python -m core_ai.collect_data --sessao adryan_dia1 --letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+python -m core_ai.collect_data --sessao (SEU_NOME) --letras A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
 python -m core_ai.preprocess
 python -m core_ai.train --cv --sempre-treino "kaggle_*"
 ```
@@ -417,7 +417,7 @@ Depois reinicie a API.
 **Adicionar um sinal novo**
 
 ```powershell
-python -m core_ai.coletar_sinais --sinais NOME_DO_SINAL --sessao adryan_1
+python -m core_ai.coletar_sinais --sinais NOME_DO_SINAL --sessao (SEU_NOME)
 python -m core_ai.treinar_sinais
 ```
 
