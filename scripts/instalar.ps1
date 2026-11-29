@@ -27,6 +27,18 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
+# Front-end (React + Vite): precisa do Node.js 18+ para gerar frontend\dist,
+# que e o que a API serve em http://localhost:8000
+if (Get-Command npm -ErrorAction SilentlyContinue) {
+    Write-Host "Instalando e compilando o front-end..."
+    Push-Location frontend
+    npm install
+    npm run build
+    Pop-Location
+} else {
+    Write-Host "Node.js nao encontrado: instale o Node 18+ (https://nodejs.org) e rode de novo, senao a pagina nao abre." -ForegroundColor Yellow
+}
+
 Write-Host ""
 Write-Host "Pronto. Para abrir o EasyLibras:" -ForegroundColor Green
 Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1"

@@ -42,7 +42,7 @@ from core_ai.config import (CLASSIFIER_PATH, HAND_MODEL_PATH, MAO_DOMINANTE, POS
                             POSE_MODEL_URL, SINAIS_MODEL_PATH)
 
 VERSAO_API = "1.0.0"
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"   # gerado por: cd frontend && npm run build
 
 # Modelos do MediaPipe que o navegador baixa desta mesma origem
 MODELOS_NAVEGADOR = {

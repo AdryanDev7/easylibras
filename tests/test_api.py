@@ -111,7 +111,9 @@ def test_sinais_predict(cliente_sinais):
 def test_frontend_servido_na_raiz(cliente):
     r = cliente.get("/")
     assert r.status_code == 200 and "EasyLibras" in r.text
-    assert cliente.get("/assets/js/app.js").status_code == 200
+    import re
+    js = re.search(r'src="(/assets/[^"]+\.js)"', r.text)
+    assert js and cliente.get(js.group(1)).status_code == 200
     # endereco antigo da demo continua funcionando
     r = cliente.get("/demo/", follow_redirects=False)
     assert r.status_code in (302, 307) and r.headers["location"] == "/"

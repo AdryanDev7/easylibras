@@ -12,6 +12,10 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
     exit 1
 }
 
+if (-not (Test-Path "frontend\dist\index.html")) {
+    Write-Host "Front-end nao compilado. Rode: cd frontend; npm install; npm run build" -ForegroundColor Yellow
+}
+
 # abre o navegador alguns segundos depois, quando a API ja estiver no ar
 Start-Job { Start-Sleep -Seconds 4; Start-Process "http://localhost:8000" } | Out-Null
 
