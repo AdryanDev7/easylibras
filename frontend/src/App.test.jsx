@@ -86,7 +86,6 @@ describe("App", () => {
     const { container } = abrir("#alfabeto");
 
     await waitFor(() => expect(container.querySelector(".texto-saida").textContent).toBe("A"), { timeout: 4000 });
-    expect(await screen.findByText("Modelos: alfabeto e sinais")).toBeTruthy();
     expect(enviados[0].lado).toBe("Right");
     expect(enviados[0].landmarks).toHaveLength(21);
     expect(screen.getByText("Letras que o modelo conhece")).toBeTruthy();
@@ -132,6 +131,28 @@ describe("App", () => {
     expect(screen.getByText("Parar e reconhecer")).toBeTruthy();
   });
 
+  it("Alfabeto: pontuação cola na última letra e Apagar remove", async () => {
+    roteiro.quadro = () => quadroBase({ maos: { Right: maoEm(0.5) } });
+    const { container } = abrir("#alfabeto");
+    await waitFor(() => expect(container.querySelector(".texto-saida").textContent).toBe("A"), { timeout: 4000 });
+    fireEvent.click(screen.getByLabelText("Ponto final"));
+    expect(container.querySelector(".texto-saida").textContent).toBe("A.");
+    fireEvent.click(screen.getByText("Apagar"));
+    expect(container.querySelector(".texto-saida").textContent).toBe("A");
+  });
+
+  it("Sinais: a pontuação entra sem espaço antes", async () => {
+    let n = 0;
+    roteiro.quadro = (comPose) => {
+      n += 1;
+      return quadroBase({ ts: n, maos: { Right: maoEm(n <= 14 ? 0.2 : 0.9) }, pose: comPose ? poseFalsa() : null });
+    };
+    const { container } = abrir("#sinais");
+    await waitFor(() => expect(container.querySelector(".texto-saida").textContent).toBe("Óculos"), { timeout: 4000 });
+    fireEvent.click(screen.getByLabelText("Interrogação"));
+    expect(container.querySelector(".texto-saida").textContent).toBe("Óculos?");
+  });
+
   it("Sobre: não liga a câmera", async () => {
     abrir("#sobre");
     expect(screen.getByText(/Tradução de Libras em tempo real/)).toBeTruthy();
@@ -148,11 +169,5 @@ describe("App", () => {
     roteiro.negarCamera = false;
     fireEvent.click(screen.getByText("Tentar de novo"));
     await waitFor(() => expect(screen.queryByText("Permissão de câmera negada")).toBeNull());
-  });
-
-  it("API fora do ar: o status avisa", async () => {
-    globalThis.fetch = vi.fn(async () => { throw new Error("sem rede"); });
-    abrir("#sobre");
-    expect(await screen.findByText("API fora do ar")).toBeTruthy();
   });
 });

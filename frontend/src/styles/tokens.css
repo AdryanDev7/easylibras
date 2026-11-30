@@ -38,7 +38,7 @@
   /* Medidas */
   --raio: 12px;
   --raio-pequeno: 8px;
-  --largura-painel: 380px;
+  --largura-painel: 440px;
   --largura-maxima: 1440px;
   --sombra: 0 1px 2px rgba(0, 0, 0, 0.35);
 }

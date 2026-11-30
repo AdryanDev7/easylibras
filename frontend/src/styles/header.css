@@ -45,24 +45,8 @@
   border-bottom-color: var(--cor-destaque);
 }
 
-.status {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--cor-texto-suave);
-}
-.status__ponto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cor-alerta);
-}
-.status__ponto--ok { background: var(--cor-ok); }
-.status__ponto--erro { background: var(--cor-erro); }
-
 .botao-tema {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;

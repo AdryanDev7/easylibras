@@ -1,8 +1,7 @@
 import Abas from "./Abas.jsx";
 import BotaoTema from "./BotaoTema.jsx";
-import StatusApi from "./StatusApi.jsx";
 
-export default function Header({ rota, status, tema, aoAlternarTema }) {
+export default function Header({ rota, tema, aoAlternarTema }) {
   return (
     <header className="topo">
       <div className="topo__conteudo">
@@ -11,7 +10,6 @@ export default function Header({ rota, status, tema, aoAlternarTema }) {
           <span className="marca__nome">EasyLibras</span>
         </a>
         <Abas rota={rota} />
-        <StatusApi status={status} />
         <BotaoTema tema={tema} aoAlternar={aoAlternarTema} />
       </div>
     </header>

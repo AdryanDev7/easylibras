@@ -13,3 +13,13 @@
   gap: 24px;
   align-items: start;
 }
+
+/* Câmera e painel com a mesma altura: o fim da câmera alinha com o fim do painel */
+.estudio > .camera,
+.estudio > .painel { align-self: stretch; }
+
+/* Lista de letras/sinais cadastrados: embaixo, na largura toda */
+.cartao--cadastrados { grid-column: 1 / -1; }
+
+/* Opções (aba Sinais): em cima da câmera e do painel, na largura toda */
+.cartao--opcoes { grid-column: 1 / -1; }

@@ -1,10 +1,6 @@
-import { nomeDoSinal } from "../../config";
 import Cartao from "../ui/Cartao.jsx";
-import GrupoBotoes from "../ui/GrupoBotoes.jsx";
-import ListaEtiquetas from "../ui/ListaEtiquetas.jsx";
+import CartaoTexto from "../ui/CartaoTexto.jsx";
 import Resultado from "../ui/Resultado.jsx";
-import TextoSaida from "../ui/TextoSaida.jsx";
-import OpcoesSinais from "./OpcoesSinais.jsx";
 
 const FASES = {
   aguardando: { texto: "Aguardando", classe: "" },
@@ -32,10 +28,9 @@ function descrever(resultado) {
   return { principal: "Erro", detalhe: resultado.detalhe, barra: 0, incerto: true, baixa: true };
 }
 
-export default function PainelSinais({ sinais, listaSinais }) {
+export default function PainelSinais({ sinais }) {
   const fase = FASES[sinais.fase];
   const { principal, detalhe, barra, incerto, baixa } = descrever(sinais.resultado);
-  const ativo = sinais.resultado?.tipo === "reconhecido" ? sinais.resultado.sinal : null;
 
   return (
     <aside className="painel" aria-label="Resultado dos sinais">
@@ -43,35 +38,13 @@ export default function PainelSinais({ sinais, listaSinais }) {
         <Resultado principal={principal} detalhe={detalhe} valor={barra} baixa={baixa} incerto={incerto} />
       </Cartao>
 
-      <Cartao
+      <CartaoTexto
         titulo="Frase"
-        acoes={
-          <GrupoBotoes
-            itens={[
-              { rotulo: "Apagar", aoClicar: sinais.apagar, dica: "Apagar última palavra (Backspace)" },
-              { rotulo: "Limpar", aoClicar: sinais.limpar, dica: "Limpar (tecla C)" },
-            ]}
-          />
-        }
-      >
-        <TextoSaida>{sinais.frase}</TextoSaida>
-      </Cartao>
-
-      <OpcoesSinais
-        opcoes={sinais.opcoes}
-        aoMudar={sinais.definirOpcao}
-        gravandoManual={sinais.gravandoManual}
-        aoAlternarGravacao={sinais.alternarGravacao}
+        texto={sinais.frase}
+        aoApagar={sinais.apagar}
+        aoLimpar={sinais.limpar}
+        aoPontuar={sinais.pontuar}
       />
-
-      <Cartao titulo="Sinais cadastrados">
-        <ListaEtiquetas
-          {...listaSinais}
-          ativo={ativo}
-          rotulo={nomeDoSinal}
-          mensagemErro="Modelo de sinais não carregado. Rode: python -m core_ai.treinar_sinais"
-        />
-      </Cartao>
     </aside>
   );
 }

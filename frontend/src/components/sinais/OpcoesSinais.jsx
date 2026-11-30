@@ -10,7 +10,7 @@ const OPCOES = [
 
 export default function OpcoesSinais({ opcoes, aoMudar, gravandoManual, aoAlternarGravacao }) {
   return (
-    <Cartao titulo="Opções">
+    <Cartao titulo="Opções" className="cartao--opcoes">
       <div className="opcoes">
         {OPCOES.map(({ chave, rotulo, ajuda }) => (
           <CaixaOpcao

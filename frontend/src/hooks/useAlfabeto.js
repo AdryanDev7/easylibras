@@ -3,6 +3,7 @@ import { ALFABETO, MAO_DOMINANTE } from "../config";
 import { CORES, desenharMao } from "../lib/desenho.js";
 import { pontosParaApi } from "../lib/quadros.js";
 import { Suavizador } from "../lib/suavizador.js";
+import { acrescentarPontuacao } from "../lib/texto.js";
 import { ConexaoAlfabeto } from "../services/conexaoAlfabeto.js";
 import { useLatest } from "./useLatest.js";
 
@@ -94,6 +95,7 @@ export function useAlfabeto({ ativo, aoMudarConexao }) {
   const espaco = useCallback(() => escrever((t) => t + " "), [escrever]);
   const apagar = useCallback(() => escrever((t) => t.slice(0, -1)), [escrever]);
   const limpar = useCallback(() => escrever(""), [escrever]);
+  const pontuar = useCallback((sinal) => escrever((t) => acrescentarPontuacao(t, sinal)), [escrever]);
 
-  return { texto, leitura, aoQuadro, espaco, apagar, limpar };
+  return { texto, leitura, aoQuadro, espaco, apagar, limpar, pontuar };
 }

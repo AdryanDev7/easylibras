@@ -1,12 +1,21 @@
-// Linha de botões secundários, usada no cabeçalho dos cartões.
-// `itens`: [{ rotulo, aoClicar, dica }]
-import Botao from "./Botao.jsx";
+// Linha de botões de ação (agem ao apertar; `repetir` repete ao segurar).
+// `itens`: [{ rotulo, aoClicar, dica, repetir }]
+import BotaoRapido from "./BotaoRapido.jsx";
 
-export default function GrupoBotoes({ itens }) {
+export default function GrupoBotoes({ itens, cheio = false }) {
   return (
-    <div className="grupo-botoes">
-      {itens.map(({ rotulo, aoClicar, dica }) => (
-        <Botao key={rotulo} variante="secundario" onClick={aoClicar} title={dica}>{rotulo}</Botao>
+    <div className={`grupo-botoes${cheio ? " grupo-botoes--cheio" : ""}`}>
+      {itens.map(({ rotulo, aoClicar, dica, repetir }) => (
+        <BotaoRapido
+          key={rotulo}
+          variante="secundario"
+          className="botao--acao"
+          aoAcionar={aoClicar}
+          repetir={repetir}
+          title={dica}
+        >
+          {rotulo}
+        </BotaoRapido>
       ))}
     </div>
   );

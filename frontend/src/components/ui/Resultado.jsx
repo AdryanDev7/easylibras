@@ -1,13 +1,9 @@
 import Medidor from "./Medidor.jsx";
 
 // Resultado em destaque (letra ou sinal) com barra de confiança e detalhe.
-// `tamanho="grande"` é usado para a letra do alfabeto.
-export default function Resultado({ principal, detalhe, valor, baixa = false, incerto = false, tamanho }) {
-  const classes = [
-    "resultado__principal",
-    tamanho === "grande" && "resultado__principal--letra",
-    incerto && "resultado__principal--incerto",
-  ].filter(Boolean).join(" ");
+// Mesmo tamanho nas duas abas, para o cartão ficar igual em Alfabeto e Sinais.
+export default function Resultado({ principal, detalhe, valor, baixa = false, incerto = false }) {
+  const classes = ["resultado__principal", incerto && "resultado__principal--incerto"].filter(Boolean).join(" ");
 
   return (
     <>

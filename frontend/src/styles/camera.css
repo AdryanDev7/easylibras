@@ -3,6 +3,7 @@
 
 .camera__quadro {
   position: relative;
+  flex: 1 1 auto; /* cresce até a altura do painel ao lado */
   aspect-ratio: 16 / 9;
   background: var(--cor-camera);
   border-radius: var(--raio);

@@ -3,7 +3,7 @@ import SelosCamera from "./SelosCamera.jsx";
 
 // Só apresenta: o vídeo, o canvas onde o laço desenha e os selos. Quem
 // controla câmera e detecção é o hook useCamera.
-export default function CameraView({ videoRef, canvasRef, selo, fps, erro, dica, aoTentarDeNovo }) {
+export default function CameraView({ videoRef, canvasRef, selo, fps, erro, aoTentarDeNovo }) {
   return (
     <div className="camera">
       <div className="camera__quadro">
@@ -12,7 +12,6 @@ export default function CameraView({ videoRef, canvasRef, selo, fps, erro, dica,
         <SelosCamera selo={selo} fps={fps} />
         {erro && <AvisoCamera erro={erro} aoTentarDeNovo={aoTentarDeNovo} />}
       </div>
-      <p className="camera__dica">{dica}</p>
     </div>
   );
 }

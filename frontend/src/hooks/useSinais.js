@@ -6,6 +6,7 @@ import {
 import { falar } from "../lib/fala.js";
 import { Referencial } from "../lib/referencial.js";
 import { Segmentador } from "../lib/segmentador.js";
+import { juntarFrase } from "../lib/texto.js";
 import { api } from "../services/api.js";
 import { useLatest } from "./useLatest.js";
 
@@ -167,6 +168,7 @@ export function useSinais({ ativo }) {
   );
 
   const apagar = useCallback(() => setPalavras((atual) => atual.slice(0, -1)), []);
+  const pontuar = useCallback((sinal) => setPalavras((atual) => (atual.length ? [...atual, sinal] : atual)), []);
   const limpar = useCallback(() => {
     setPalavras([]);
     setResultado(null);
@@ -177,11 +179,12 @@ export function useSinais({ ativo }) {
     definirOpcao,
     fase,
     resultado,
-    frase: palavras.join(" "),
+    frase: juntarFrase(palavras),
     gravandoManual,
     aoQuadro,
     alternarGravacao,
     apagar,
+    pontuar,
     limpar,
   };
 }

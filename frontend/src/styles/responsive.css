@@ -10,5 +10,5 @@
   .status span:last-child { display: none; }
   .pagina { padding: 16px; }
   .rodape__atalhos { display: none; }
-  .resultado__principal--letra { font-size: 64px; }
+  .resultado__principal:not(.resultado__principal--incerto) { font-size: 44px; }
 }

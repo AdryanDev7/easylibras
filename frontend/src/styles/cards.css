@@ -34,13 +34,12 @@
 }
 
 .resultado__principal {
-  font-size: 44px;
+  font-size: 56px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
   word-break: break-word;
 }
-.resultado__principal--letra { font-size: 88px; }
 .resultado__principal:empty::before { content: "—"; color: var(--cor-texto-apagado); font-weight: 400; }
 .resultado__principal--incerto { color: var(--cor-texto-suave); font-size: 30px; }
 
@@ -80,12 +79,13 @@
 
 .texto-saida {
   margin: 0;
-  min-height: 56px;
-  padding: 12px 14px;
+  min-height: 132px;
+  padding: 14px 16px;
   background: var(--cor-fundo);
   border-radius: var(--raio-pequeno);
-  font-size: 20px;
+  font-size: 36px;
   font-weight: 500;
+  line-height: 1.25;
   letter-spacing: 0.02em;
   white-space: pre-wrap;
   word-break: break-word;
@@ -93,7 +93,7 @@
 .texto-saida:empty::before {
   content: "O texto aparece aqui";
   color: var(--cor-texto-suave);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -114,7 +114,7 @@
 }
 .vazio { font-size: 13px; color: var(--cor-texto-suave); }
 
-.opcoes { display: flex; flex-direction: column; gap: 10px; }
+.opcoes { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 32px; }
 .opcao {
   display: flex;
   align-items: flex-start;
@@ -124,3 +124,16 @@
 }
 .opcao input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--cor-destaque); }
 .opcao small { color: var(--cor-texto-suave); }
+
+/* Cartão de cadastrados (embaixo): etiquetas maiores, ocupando o espaço */
+.cartao--cadastrados .etiquetas { gap: 10px; }
+.cartao--cadastrados .etiqueta { font-size: 17px; padding: 8px 18px; }
+.cartao--cadastrados .vazio { font-size: 15px; }
+
+/* Barra de pontuação */
+.pontuacao {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
