@@ -5,17 +5,6 @@ API de traducao do EasyLibras.
 
 Front-end:          http://localhost:8000
 Docs interativas:   http://localhost:8000/docs
-
-Dois caminhos possiveis:
-
-1. POST /predict  (RECOMENDADO para o app mobile)
-   O celular roda o MediaPipe localmente e manda so os 21 pontos.
-   Payload de ~1 KB, latencia baixa, servidor barato.
-
-2. POST /predict/frame
-   O celular manda a imagem em base64 e o servidor roda o MediaPipe.
-   Mais simples de implementar no app, porem bem mais pesado na rede e no
-   servidor. Serve para prototipo/demo.
 """
 from __future__ import annotations
 
